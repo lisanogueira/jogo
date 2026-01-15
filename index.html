@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECHOES_BELOW.exe - DOWNLOAD</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'VT323', monospace;
+            background-color: #050505;
+            color: #33ff33;
+            overflow-x: hidden;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        /* CRT Screen Effect */
+        .crt::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 50;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+        
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 50;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(51, 255, 51, 0.1) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: fixed;
+            bottom: 100%;
+            animation: scanline 10s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(42px, 9999px, 44px, 0); }
+            5% { clip: rect(12px, 9999px, 54px, 0); }
+            10% { clip: rect(62px, 9999px, 4px, 0); }
+            15% { clip: rect(92px, 9999px, 24px, 0); }
+            100% { clip: rect(12px, 9999px, 84px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(2px, 9999px, 64px, 0); }
+            5% { clip: rect(82px, 9999px, 94px, 0); }
+            10% { clip: rect(2px, 9999px, 14px, 0); }
+            100% { clip: rect(32px, 9999px, 4px, 0); }
+        }
+
+        /* Pixel Art Border */
+        .pixel-border {
+            box-shadow: 
+                -4px 0 0 0 #33ff33,
+                4px 0 0 0 #33ff33,
+                0 -4px 0 0 #33ff33,
+                0 4px 0 0 #33ff33;
+            margin: 4px;
+        }
+
+        .pixel-btn:hover {
+            animation: pulsate 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulsate {
+            from { text-shadow: 0 0 10px #33ff33, 0 0 20px #33ff33; }
+            to { text-shadow: 0 0 20px #33ff33, 0 0 30px #33ff33; }
+        }
+
+        /* Redaction */
+        .redacted {
+            background-color: #33ff33;
+            color: #33ff33;
+            cursor: help;
+        }
+        .redacted:hover {
+            background-color: transparent;
+            color: #33ff33;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body class="crt">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Custom Pixel Icons ---
+        const IconBase = ({ children, size = 24, className = "" }) => (
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width={size} 
+                height={size} 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className={className}
+                style={{shapeRendering: 'crispEdges'}}
+            >
+                {children}
+            </svg>
+        );
+
+        const Icons = {
+            Camera: (props) => (
+                <IconBase {...props}>
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                    <circle cx="12" cy="13" r="3"/>
+                </IconBase>
+            ),
+            Ghost: (props) => (
+                <IconBase {...props}>
+                    <path d="M9 22v-2c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2v2"/>
+                    <path d="M9 2v2a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h6a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2V2"/>
+                    <rect x="9" y="8" width="2" height="2" fill="currentColor"/>
+                    <rect x="13" y="8" width="2" height="2" fill="currentColor"/>
+                </IconBase>
+            ),
+            Download: (props) => (
+                <IconBase {...props}>
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </IconBase>
+            ),
+            Eye: (props) => (
+                <IconBase {...props}>
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </IconBase>
+            ),
+            Signal: (props) => (
+                <IconBase {...props}>
+                    <path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 20V4"/>
+                </IconBase>
+            ),
+            Skull: (props) => (
+                <IconBase {...props}>
+                    <path d="M12 2a5 5 0 0 0-5 5v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a5 5 0 0 0-5-5Z"/>
+                    <path d="M8 12v3a4 4 0 0 0 8 0v-3"/>
+                    <line x1="10" y1="12" x2="10" y2="12"/>
+                    <line x1="14" y1="12" x2="14" y2="12"/>
+                </IconBase>
+            )
+        };
+
+        const { Camera, Ghost, Download, Eye, Signal, Skull } = Icons;
+
+        // --- Components ---
+
+        // Atualizado com indent-[0.1em] e w-full text-center para garantir centralização perfeita
+        const GlitchText = ({ text, size = "text-4xl" }) => (
+            <h1 className={`${size} font-pixel uppercase tracking-widest glitch text-center w-full indent-[0.1em]`} data-text={text}>
+                {text}
+            </h1>
+        );
+
+        const Navbar = () => (
+            <nav className="fixed w-full z-40 top-0 left-0 p-6 flex justify-between items-center pointer-events-none mix-blend-difference">
+                <div className="flex items-center gap-2 pointer-events-auto">
+                    <div className="w-4 h-4 bg-red-600 animate-pulse rounded-full"></div>
+                    <span className="text-red-600 font-bold text-xl tracking-widest">REC</span>
+                </div>
+                <div className="text-xl opacity-70">
+                    BATT: [|||--] 64%
+                </div>
+            </nav>
+        );
+
+        const Hero = () => {
+            return (
+                <section className="min-h-screen flex flex-col justify-center items-center relative overflow-hidden px-4">
+                    {/* Retro Grid Background */}
+                    <div className="absolute inset-0 bg-[linear-gradient(rgba(0,50,0,0.2)_1px,transparent_1px),linear-gradient(90deg,rgba(0,50,0,0.2)_1px,transparent_1px)] bg-[size:40px_40px] opacity-20 transform perspective-1000 rotate-x-12"></div>
+                    
+                    <div className="z-10 text-center space-y-8 max-w-4xl w-full flex flex-col items-center">
+                        <div className="mb-4 text-green-700 animate-pulse font-pixel text-sm">
+                            /// CONEXÃO ESTABELECIDA ///
+                        </div>
+                        
+                        <GlitchText text="BELOW.exe" size="text-5xl md:text-8xl" />
+                        
+                        <p className="text-xl md:text-2xl text-green-400 max-w-2xl mx-auto leading-relaxed">
+                            Mergulhe nas ruínas esquecidas. Filme o <span className="redacted">desconhecido</span>. 
+                            Torne-se viral ou morra tentando.
+                        </p>
+
+                        <div className="py-8 flex flex-col md:flex-row gap-6 justify-center items-center">
+    
+    <a
+        href="./Bellow.bat"
+        download
+        className="pixel-border bg-green-900/20 hover:bg-green-600 text-green-400 hover:text-black p-4 md:px-8 md:py-6 transition-all duration-100 flex items-center gap-4 group pixel-btn"
+    >
+        <Download size={32} />
+        <div className="text-left">
+            <div className="font-pixel text-xs mb-1">DOWNLOAD ALPHA V0.1</div>
+            <div className="text-xs opacity-70">Windows / Steam Deck</div>
+        </div>
+    </a>
+
+    <a
+        href="#about"
+        className="text-green-600 hover:text-green-400 underline decoration-dashed underline-offset-8"
+    >
+        LER ARQUIVOS DO SISTEMA
+    </a>
+
+</div>
+
+                    </div>
+                </section>
+            );
+        };
+
+        const PixelCard = ({ icon: Icon, title, text }) => (
+            <div className="border-2 border-green-800 p-6 hover:bg-green-900/20 transition-colors relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-2 opacity-20 group-hover:opacity-100 transition-opacity">
+                    <Icon size={64} />
+                </div>
+                <h3 className="font-pixel text-lg mb-4 text-green-400">{title}</h3>
+                <p className="text-green-600/80 leading-7 text-lg">{text}</p>
+                <div className="absolute bottom-2 right-2 w-4 h-4 bg-green-500 animate-ping opacity-0 group-hover:opacity-50"></div>
+            </div>
+        );
+
+        const Features = () => {
+            return (
+                <section id="about" className="py-20 border-y border-green-900/50 bg-black/50">
+                    <div className="max-w-6xl mx-auto px-4">
+                        <div className="flex items-center gap-4 mb-12">
+                            <div className="h-1 flex-1 bg-green-900"></div>
+                            <h2 className="font-pixel text-2xl md:text-3xl text-center text-green-500">OBJETIVOS DA MISSÃO</h2>
+                            <div className="h-1 flex-1 bg-green-900"></div>
+                        </div>
+
+                        <div className="grid md:grid-cols-3 gap-8">
+                            <PixelCard 
+                                icon={Camera}
+                                title="GRAVE TUDO"
+                                text="Sua câmera é sua única arma. Capture imagens das anomalias pixeladas nas profundezas. Quanto mais assustador, mais visualizações."
+                            />
+                            <PixelCard 
+                                icon={Skull}
+                                title="SOBREVIVA JUNTOS"
+                                text="Co-op para 4 jogadores. Se seu amigo for pego por uma entidade, não ajude... continue filmando. O conteúdo vem em primeiro lugar."
+                            />
+                            <PixelCard 
+                                icon={Signal}
+                                title="UPLOAD IMEDIATO"
+                                text="Retorne à superfície antes que o oxigênio ou a bateria acabem. Faça o upload na SpookTube e use a grana para melhorar seu equipamento."
+                            />
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Gallery = () => {
+            // Updated to support actual image slots
+            const screenshots = [
+                { id: 1, src: "./unnamed.jpg", caption: "CAM_01: RUÍNAS" },
+                { id: 2, src: "./Gemini_Generated_Image_amb826amb826amb8.png", caption: "ENCONTRO.ERR" },
+                { id: 3, src: "./unnamed (1).jpg", caption: "SQUAD_STATUS: 3/4" },
+                { id: 4, src: "./unnamed (2).jpg", caption: "SYSTEM_OVERRIDE" }
+            ];
+
+            return (
+                <section className="py-20 px-4">
+                    <h2 className="font-pixel text-2xl text-center mb-12 text-green-700 animate-pulse">
+                         ARQUIVOS RECUPERADOS
+                    </h2>
+                    
+                    <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                        {screenshots.map((shot) => (
+                            <div key={shot.id} className="relative group">
+                                <div className="aspect-video border-4 border-green-900 bg-black overflow-hidden relative">
+                                    <img 
+                                        src={shot.src} 
+                                        alt={shot.caption}
+                                        className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-300 grayscale group-hover:grayscale-0"
+                                    />
+                                    
+                                    {/* Scanline Overlay on Image */}
+                                    <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%] pointer-events-none"></div>
+                                    
+                                    {/* REC overlay */}
+                                    <div className="absolute top-4 right-4 flex items-center gap-2">
+                                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                                        <span className="font-pixel text-[10px] text-red-500">REC</span>
+                                    </div>
+
+                                    <div className="absolute bottom-4 left-4 bg-black/80 px-2 py-1">
+                                        <span className="font-mono text-xs text-green-500">{shot.caption}</span>
+                                    </div>
+                                </div>
+                                {/* Glitch decorative borders */}
+                                <div className="absolute -inset-1 border border-green-500/30 -z-10 translate-x-1 translate-y-1 group-hover:translate-x-0 group-hover:translate-y-0 transition-transform"></div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="py-12 border-t border-green-900 text-center font-mono text-sm opacity-60">
+                <p className="mb-4">
+                    SYSTEM_ID: 994-ALPHA <br/>
+                    STATUS: <span className="text-red-500">CRÍTICO</span>
+                </p>
+                <div className="flex justify-center gap-6 text-green-400">
+                    <a href="#" className="hover:underline hover:text-white">[DISCORD]</a>
+                    <a href="#" className="hover:underline hover:text-white">[STEAM]</a>
+                    <a href="#" className="hover:underline hover:text-white">[TWITTER]</a>
+                </div>
+                <p className="mt-8 text-xs text-green-900">
+                    © 2026 LOST_SIGNAL GAMES. NÃO OLHE PARA TRÁS.
+                </p>
+            </footer>
+        );
+
+        const App = () => {
+            return (
+                <div className="min-h-screen">
+                    <div className="scanline"></div>
+                    <Navbar />
+                    <Hero />
+                    <Features />
+                    <Gallery />
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
